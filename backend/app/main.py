@@ -1,0 +1,19 @@
+from fastapi import FastAPI
+from app.database import engine,Base
+from app.models import assessment,tenant,finding
+from app.api.routes.tenants import router as tenant_router
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="TenantGuard",
+    description="Microsoft 365 and Azure Security Posture Platform",
+    version="0.1.0",
+)
+app.include_router(tenant_router)
+@app.get("/health")
+def health():
+    return{
+        "status": "healthy",
+        "product":"TenantGuard"
+    }
