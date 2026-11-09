@@ -3,6 +3,7 @@ from app.database import engine,Base
 from app.models import assessment,tenant,finding
 from app.api.routes.tenants import router as tenant_router
 from app.api.routes.assessments import router as assessment_router
+from app.api.routes.findings import router as finding_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -13,6 +14,8 @@ app = FastAPI(
 )
 app.include_router(tenant_router)
 app.include_router(assessment_router)
+app.include_router(finding_router)
+
 @app.get("/health")
 def health():
     return{

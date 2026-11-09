@@ -9,6 +9,7 @@ class Finding(Base):
     assessment_id = Column(String, ForeignKey("assessments.id"),nullable=False)
     check_id = Column(String,nullable=False)
     resource = Column(String,nullable=False)
+    status = Column(String,nullable=False,default="open")
     title = Column(String,nullable=False)
     severity = Column(String,nullable=False)
     evidence = Column(JSON,nullable=False)
