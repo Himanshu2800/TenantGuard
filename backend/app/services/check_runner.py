@@ -1,34 +1,21 @@
 from sqlalchemy.orm import Session
-from app.checks.mfa_check import MFACheck
-from app.checks.legacy_auth_check import LegacyAuthCheck
+from app.checks.registry import registry
 from app.services.finding_generator import generate_findings
-def run_checks(configuration: dict) -> list:
-    checks = [
-        MFACheck(),
-        LegacyAuthCheck()
-    ]
-    results = []
+from app.services.result_generator import generate_assessment_results
+
+def run_checks(configuration:dict,platform=None)->list:
+    checks=registry.get_checks(platform)
+    results=[]
     for check in checks:
-        result = check.execute(configuration)
-        if isinstance(result, list):
-            results.extend(result)
-        else:
-            results.append(result)
+        results.extend(check.execute(configuration))
     return results
-def run_assessment(
-    db: Session,
-    configuration: dict,
-    tenant_id: str,
-    assessment_id: str
-):
-    results = run_checks(configuration)
-    findings = generate_findings(
-        db=db,
-        results=results,
-        tenant_id=tenant_id,
-        assessment_id=assessment_id
-    )
-    return {
-        "results": results,
-        "findings_created": len(findings)
-    }
+def run_assessment(db:Session,configuration:dict,tenant_id:str,assessment_id:str,platform=None):
+    try:
+        results=run_checks(configuration,platform)
+        saved_results=generate_assessment_results(db,results,tenant_id,assessment_id)
+        findings=generate_findings(db,results,tenant_id,assessment_id)
+        db.commit()
+        return {"results":results,"results_saved":len(saved_results),"findings_created":len(findings)}
+    except Exception:
+        db.rollback()
+        raise

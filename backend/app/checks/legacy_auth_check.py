@@ -1,16 +1,15 @@
 from app.checks.base import BaseCheck
-
-
 class LegacyAuthCheck(BaseCheck):
     check_id = "M365-002"
     name = "Legacy Authentication Check"
     description = "Checks whether legacy authentication is enabled."
     severity = "critical"
+    platform="m365"
 
-    def execute(self, configuration: dict) -> list:
-        results = []
-
-        users = configuration.get("users")
+    def execute(self,configuration:dict)->list:
+        configuration=self.get_platform_configuration(configuration)
+        results=[]
+        users=configuration.get("users")
 
         if users is None:
             return [{
