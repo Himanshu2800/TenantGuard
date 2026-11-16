@@ -2,3 +2,11 @@ from app.models.tenant import Tenant
 from app.models.assessment import Assessment
 from app.models.finding import Finding
 from app.models.assessment_result import AssessmentResult
+from app.models.organization import Organization
+from app.models.managed_customer import ManagedCustomer
+from app.models.user import User
+from app.models.organization_membership import OrganizationMembership
+from app.models.customer_access import CustomerAccess
+from app.models.cloud_tenant import CloudTenant
+from app.models.azure_subscription import AzureSubscription
+from app.models.cloud_connection import CloudConnection
